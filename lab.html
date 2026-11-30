@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>gnARly Walker Lab · ResonantRunner passive dynamic walker</title>
+<meta name="theme-color" content="#0b1530">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">
+{ "imports": { "three": "./three.module.js" } }
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="logo">g</span><div><b class="wordmark">gn<span>AR</span>ly</b><small>Built by David Patchanian · Chance Robotics × Mirai Productions LLC · beta</small></div></a>
+  <nav>
+    <button data-view="lessons" class="tab">Lessons</button>
+    <button data-view="lab" class="tab active">Walker Lab</button>
+    <button data-view="throttle" class="tab">Throttle</button>
+    <button data-view="about" class="tab">About</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-lab" class="view active">
+    <div id="stage">
+      <canvas id="three"></canvas>
+      <div id="ar-overlay">
+        <div id="ar-hint" class="pill">Point at the floor or a table, then tap to place the ramp</div>
+        <div id="ar-controls" class="pill">
+          <button id="ar-play">Pause</button>
+          <button id="ar-push">Push</button>
+          <button id="ar-reset">Reset</button>
+          <label>Ramp <span id="ar-gval"></span>° <input id="ar-gamma" type="range" min="0.5" max="7" step="0.1"></label>
+          <button id="ar-exit">Exit AR</button>
+          <div id="ar-status" class="ar-status"></div>
+        </div>
+      </div>
+      <div class="hud" id="status">Finding gait…</div>
+      <div class="arbar">
+        <button id="btn-ar" class="primary" disabled>Checking AR…</button>
+        <a id="btn-ql" rel="ar" href="gnarly_walker.usdz" class="btnlike primary" hidden><img src="icon-192.png" alt="" class="ql-img">View in your space (AR)</a>
+        <button id="btn-viewer" class="ghost">3D model viewer</button>
+      </div>
+    </div>
+    <div id="panel">
+      <div class="lesson-prompt" id="prompt"></div>
+      <div class="controls">
+        <label>Ramp angle <b><span id="gval"></span>°</b><input id="gamma" type="range" min="0.5" max="7" step="0.1"></label>
+        <label>Leg length <b><span id="lval"></span> cm</b><input id="leglen" type="range" min="10" max="100" step="1"></label>
+        <label>Hip / leg mass ratio <b><span id="mval"></span></b><input id="massr" type="range" min="1" max="4" step="0.1"></label>
+        <label>Playback speed <b><span id="sval"></span>×</b><input id="speed" type="range" min="0.1" max="1" step="0.05"></label>
+        <div class="row">
+          <button id="play" class="primary">Pause</button>
+          <button id="push">Push</button>
+          <button id="reset">Reset</button>
+          <label class="chk"><input type="checkbox" id="knees" checked> knee fold</label>
+          <label class="chk"><input type="checkbox" id="markers" checked> CG · hip · metacenter</label>
+        </div>
+        <p class="legend" id="legend"><span class="dot" style="background:#ffd23f"></span>CG, forward of the hip <span class="dot" style="background:#fff"></span>hip axle <span class="dot" style="background:#ff4fa8"></span>metacenter M, above both — the convergence point of the <span class="dot grf"></span>ground-reaction-force lines. Teaching model (Vol. 4): the resultant load acts through M and a pitch disturbance produces a restoring moment if M is above the CG. Roll is the same idea sideways; this lab is planar, so it is not simulated. The stance foot is a pin, a teaching simplification, not a measured contact patch (Vol. 0). A CG above M tips the deck over.</p>
+      </div>
+      <div class="readouts">
+        <div><small>Step frequency</small><b id="r-freq">–</b></div>
+        <div><small>Step time</small><b id="r-period">–</b></div>
+        <div><small>Leg pendulum ½-period</small><b id="r-pend">–</b></div>
+        <div><small>Resonance match</small><b id="r-res">–</b></div>
+        <div><small>Step length</small><b id="r-len">–</b></div>
+        <div><small>Stability |λ|₁ (1-step)</small><b id="r-rho">–</b></div>
+        <div><small>Stability |λ|₂ (2-step)</small><b id="r-rho2">–</b></div>
+      </div>
+      <div class="phase"><small>Phase portrait: stance-leg angle vs angular velocity (the closed loop is the limit cycle). |λ|₁ is the one-step Poincaré map; |λ|₂ is the two-step map (Vol. 2: a coupled-mode gait may repeat every two contacts). The default 3° compass-gait teaching model is a one-step orbit.</small><canvas id="phase" width="600" height="260"></canvas></div>
+    </div>
+  </section>
+
+  <section id="view-throttle" class="view">
+    <div class="wmk">
+      <h2>Throttle mode: the running leg as a Warmiński oscillator</h2>
+      <p class="muted">A two-spring leg pendulum: the blue IT-band spring above the hip makes two attractors, the red adductor spring below the hip hardens toward the range limits, and the throttle is negative damping on the driver springs. Each throttle setting leaves its own closed shell in the phase portrait. Full lesson: <a href="lesson-5.html">Lesson 5</a>.</p>
+      <div class="widget" data-widget="warminski">
+        <canvas aria-label="Two-spring pendulum with phase portrait and time trace"></canvas>
+        <label class="ctl">Throttle (driver-spring damping) <b data-k="thr-v"></b><input data-k="thr" type="range" min="-0.15" max="0" step="0.005" value="-0.07"></label>
+        <div class="btnrow" data-k="presets"><button class="btn alt" data-thr="0">0 · coast</button><button class="btn alt" data-thr="-0.05">−0.05</button><button class="btn alt" data-thr="-0.07">−0.07</button><button class="btn alt" data-thr="-0.12">−0.12</button></div>
+        <div class="btnrow"><button class="btn alt" data-k="down">Remove energy</button><button class="btn alt" data-k="up">Add energy</button><button class="btn alt" data-k="reset">Reset</button></div>
+        <div class="read"><div>Swing amplitude<b data-k="amp">…</b></div><div>Swing frequency<b data-k="freq">…</b></div><div>Peak leg speed<b data-k="vel">…</b></div><div>State<b data-k="state" style="font-size:14px">…</b></div></div>
+        <p class="muted" style="font-size:12.5px">Teaching model (reduced, not fitted). Throttle steps −0.05, −0.07 and −0.12 come from Johnny Godowski - Robot Science, “The Running Leg as Warmiński Pendulum Oscillator”.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-lessons" class="view"><div id="lesson-list"></div></section>
+
+  <section id="view-about" class="view">
+    <div class="card">
+      <h2>About this prototype</h2>
+      <p><b>gnARly</b> is an interactive lab built around the ResonantRunner, a passive dynamic walker by Chance Robotics (<a href="https://cults3d.com/en/3d-model/various/xti-passive-dynamic-robot-walker" target="_blank" rel="noopener">ResonantRunner print files on Cults3D</a>). Proposed companion module for EECS/ROB 464 Hands-On Robotics (University of Michigan). This is an independent educational prototype, not official course or BIRDS Lab material.</p>
+      <p><b>Build, test, iterate (464 style):</b> the physical device is the arbiter. Print the ResonantRunner, predict step period and step length in this Lab (or Lesson 6), measure them on a real ramp, compare, and change one thing at a time. The on-screen walker is a compass-gait teaching model, not a full model of the printed machine — a mismatch is a finding, not a failure. A short loop is written out in <a href="lesson-6.html">Lesson 6</a>.</p>
+      <p><b>Physics model:</b> a planar <b>compass-gait teaching model</b> (straight legs, point masses, inelastic heel strike), solved in real time, with the printable ResonantRunner's layout: the hip deck's center of gravity (CG) sits forward of the hip axle, and a metacenter M sits above both. Following Volume 4, M is the teaching-model convergence point of the ground-reaction-force lines; the resultant load through M produces a restoring pitch moment when M is above the CG. This is a documented design idea applied as a teaching simplification (Vol. 0): the stance foot is still a pin, not a measured contact patch, and roll is described only, not simulated. Feet stay on the ramp: the stance pad lies flat on the deck, the swing knee folds to clear it, and a foot that can't clear trips the robot. Falls are real: the robot tips over as one rigid body, lands on the ramp or floor, and stays down until you press Reset. The real ResonantRunner adds elastic cord and side-to-side rocking. The AR / 3D model is that real CAD, scaled to a 12-inch standing height; the on-screen Lab walker is still the compass-gait stand-in — not FastRunner, not the 2021 Resonance Runner proposal, and not a full model of the printed machine.</p>
+      <p><b>AR:</b> On iPhone and iPad, “View in your space” opens Apple Quick Look with a posed 12-inch ResonantRunner on a 3° ramp at real size (static CAD; no app install). On ARCore Android phones, Chrome can run the live physics in your room through WebXR.</p>
+      <div class="family" id="family-tree">
+        <h2>Prototype family tree</h2>
+        <p>These are different machines. History from the Xobotix Compendium, Vol. 5, and <cite>Living Design History</cite> v1. The printable <b>ResonantRunner</b> is the Chance Robotics educational descendant of this line; the 2021 IHMC <b>Resonance Runner</b> proposal is an earlier, distinct machine.</p>
+        <ol>
+          <li><b>Wave Walker</b> — Early demonstrator: spinal-wave excitation and locking knees, with a vestibular dynamic inclinometer for low-bandwidth inclination.</li>
+          <li><b>Spoked Runner / HexRunner</b> — Compliant spokes around a hub. Open-loop running stability and a critical-speed regime; the “legs as virtual spokes” picture in the lessons.</li>
+          <li><b>FastRunner</b> — Ostrich-inspired segmented planar biped, mass kept close to the hip, one principal actuator per leg. Planar prototype work is documented; much higher-speed figures in the archive are simulations and should be labeled that way.</li>
+          <li><b>Elliptical Runner</b> — One drive motor with an elastic differential, tested as a planar treadmill runner.</li>
+          <li><b>Resonance Runner</b> — 2021 IHMC proposal for an integrated high-speed biped, by Jerry Pratt, Johnny Godowski, and Chris Schmidt-Wetekam. A proposed unification of earlier principles, not a claim that the full 3D platform has been built.</li>
+          <li><b>ResonantRunner</b> — The printable Chance Robotics educational walker this lab is built around (3D-printed legs, elastopolymer locking knee; <a href="https://cults3d.com/en/3d-model/various/xti-passive-dynamic-robot-walker" target="_blank" rel="noopener">ResonantRunner print files on Cults3D</a>). A descendant of the line above, not the 2021 Resonance Runner proposal. Shown in the Lesson 6 gallery.</li>
+        </ol>
+      </div>
+      <p class="muted">gnARly (UM edition) prototype v1.0.0. Built by David Patchanian, owner of Chance Robotics and Mirai Productions LLC (Pensacola, FL). Science by Johnny Godowski - Robot Science, including “The Running Leg as Warmiński Pendulum Oscillator” and the FastRunner “action lectures” on the Xobotix channel.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="viewer-dlg">
+  <model-viewer id="mv" src="gnarly_walker.glb" ios-src="gnarly_walker.usdz" ar ar-modes="webxr scene-viewer quick-look" camera-controls autoplay shadow-intensity="1" ar-scale="auto" alt="ResonantRunner passive dynamic walker, 12 in standing height, posed on a 3° ramp" style="width:100%;height:60vh;background:#0b1530"></model-viewer>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+
+<script type="module" src="main.js"></script>
+<script type="module" src="warminski.js"></script>
+<script type="module" src="model-viewer.min.js"></script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>gnARly · resonant robots in AR</title>
+<meta name="description" content="gnARly: see the ResonantRunner, a passive dynamic walker, in your room, then explore the physics of resonant walking and running robots. Built by David Patchanian, Chance Robotics × Mirai Productions LLC. Science by Johnny Godowski - Robot Science.">
+<meta name="author" content="David Patchanian (Chance Robotics, Mirai Productions LLC)">
+<meta name="theme-color" content="#060b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="gnARly">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="gnARly · resonant robots in AR">
+<meta property="og:image" content="hero.png">
+<style>
+  :root { --bg:#060b1a; --ink:#eef3ff; --muted:#9aa9cf; --blue:#2f7bff; --mag:#ff5fb8; --card:#0e1833; --line:#1d2a52; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust:100%; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px 40px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 0; }
+  .wm { font-weight:800; font-size:22px; letter-spacing:.01em; }
+  .wm span { color: var(--mag); }
+  header a { color: var(--muted); text-decoration:none; font-size:14px; }
+  .hero { position:relative; border-radius:24px; overflow:hidden; background: radial-gradient(120% 90% at 50% 0%, #1b3a8a 0%, #12153a 45%, #2a0f36 80%, #060b1a 100%); border:1px solid var(--line); }
+  .hero .txt { padding: 22px 20px 0; }
+  .hero h1 { font-size: clamp(30px, 8vw, 46px); line-height:1.05; margin: 6px 0 8px; letter-spacing:-.02em; }
+  .hero p { color:#cfd9f7; margin:0 0 6px; }
+  .kicker { color: var(--mag); font-weight:700; font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
+  .ar-link { display:block; position:relative; margin: 10px 0 0; }
+  .ar-link img { display:block; width:100%; height:auto; max-height:62vh; object-fit:cover; }
+  .alts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .alt-ar { display:flex; align-items:center; gap:8px; padding:8px; border-radius:14px; background:#18224a; border:1px solid #2a3a72; color:#fff; text-decoration:none; font-weight:600; font-size:14px; }
+  .alt-ar img { width:44px; height:33px; object-fit:cover; border-radius:8px; }
+  /* landscape phones: put the picture and the buttons side by side */
+  @media (orientation: landscape) and (max-height: 600px) {
+    .wrap { max-width: 980px; }
+    .hero { display:grid; grid-template-columns: 1.1fr 1fr; align-items:center; }
+    .hero .txt { grid-column: 1 / -1; padding-bottom: 4px; }
+    .hero h1 { font-size: 28px; }
+    .ar-link img { max-height: 70vh; }
+    .ar-cta { padding-top: 14px; }
+    model-viewer { height: 80vh; }
+  }
+  .ar-cta { display:flex; flex-direction:column; gap:10px; padding: 0 20px 22px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:54px; border-radius:16px; font-weight:700; font-size:17px; text-decoration:none; color:#fff; background:var(--blue); border:0; }
+  .btn.alt { background:#18224a; border:1px solid #2a3a72; font-weight:600; }
+  .btn img { width:26px; height:26px; border-radius:7px; }
+  .small { font-size:13px; color:var(--muted); text-align:center; margin:2px 0 0; }
+  .small a { color:#a9c3ff; }
+  section { margin-top: 26px; }
+  h2 { font-size:22px; margin: 0 0 10px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  .stat b { display:block; font-size:24px; }
+  .stat small { color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  model-viewer { width:100%; height: 380px; background: radial-gradient(circle at 50% 30%, #16224d, #070c1d); border-radius:18px; --poster-color: transparent; }
+  .note { color:var(--muted); font-size:14px; }
+  ul.clean { padding-left: 18px; margin: 6px 0; }
+  .cr { color: var(--muted); text-decoration:none; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+  .cr img { height:30px; width:auto; border-radius:6px; }
+  .path { display:grid; gap:10px; }
+  .path a { display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:8px; color:var(--ink); text-decoration:none; }
+  .path img { width:96px; height:64px; object-fit:cover; border-radius:10px; flex:0 0 auto; }
+  .path b { display:block; font-size:16px; } .path small { color:var(--muted); font-size:13px; }
+  @media (orientation: landscape) and (max-height: 600px) { .path { grid-template-columns: 1fr 1fr; } }
+  #splash { position:fixed; inset:0; z-index:50; background:#000; display:flex; align-items:center; justify-content:center; animation: sp 1.6s ease 1s forwards; pointer-events:none; }
+  #splash img { max-width:70vw; max-height:50vh; }
+  @keyframes sp { to { opacity:0; visibility:hidden; } }
+  footer { margin-top:30px; color:var(--muted); font-size:13px; text-align:center; }
+  .device-other { display:none; }
+  body.not-ios .device-ios { display:none; }
+  body.not-ios .device-other { display:block; }
+</style>
+</head>
+<body>
+<!--SPLASH--><!--/SPLASH-->
+<div class="wrap">
+  <header>
+    <div class="wm">gn<span>AR</span>ly</div>
+    <!--BRAND--><a class="cr" href="#team">Chance Robotics</a><!--/BRAND-->
+  </header>
+
+  <div class="hero">
+    <div class="txt">
+      <div class="kicker">Chance Robotics × Mirai Productions</div>
+      <h1>A robot that walks with no motors, no battery and no brain.</h1>
+      <p>The ResonantRunner is a passive dynamic walker: it runs on gravity, geometry and resonance. Put it in your room, then take its physics apart.</p>
+    </div>
+    <!-- Apple AR Quick Look: an <a rel="ar"> whose first child is an <img> opens the USDZ in AR on iPhone/iPad -->
+    <a class="ar-link" rel="ar" href="gnarly_walker.usdz">
+      <img src="hero.png" alt="The ResonantRunner, a blue-and-red passive dynamic walker with white pins and blue toe pads, on a wooden ramp. Tap to view it in your space." width="1200" height="900">
+    </a>
+    <div class="ar-cta">
+      <a class="btn device-ios" rel="ar" href="gnarly_walker.usdz"><img src="icon-192.png" alt="">View in your space (AR)</a>
+      <p class="small device-ios">Opens Apple AR Quick Look. Point at the floor or a table and the 12-inch teaching tool appears on a 3° ramp at real size. Nothing to install.</p>
+      <div class="device-other">
+        <p class="small">AR Quick Look needs an iPhone or iPad (Safari). On Android or a computer, use the 3D viewer below; ARCore phones get an AR button inside it.</p>
+      </div>
+      <a class="btn alt" href="lab.html">Open the Walker Lab (live physics)</a>
+      <div class="alts device-ios">
+        <a class="alt-ar" rel="ar" href="gnarly_walker_xform.usdz"><img src="hero.png" alt="Walker preview">Backup B: 12-in posed model</a>
+        <a class="alt-ar" rel="ar" href="gnarly_walker_static.usdz"><img src="hero.png" alt="Walker preview">Backup C: still</a>
+      </div>
+      <p class="small device-ios">The AR model is a posed CAD of the 12-inch teaching tool (static — the original walk clip belonged to a different rig and was not retargeted). Backups B and C are the same still model.</p>
+    </div>
+  </div>
+
+  <p class="note">Proposed companion module for EECS/ROB 464 Hands-On Robotics (University of Michigan). This is an independent educational prototype, not an official University of Michigan or BIRDS Lab course site.</p>
+
+  <section id="lessons">
+    <h2>The lessons path <small style="color:var(--muted);font-weight:500;font-size:14px">· 6 short stops, about 2 min each</small></h2>
+    <div class="path">
+      <a href="lesson-1.html"><img src="yt_sAl63xFk8Z4.jpg" alt="" loading="lazy"><span><b>1 · Resonance & natural frequency</b><small>Drive a spring by the clock vs in step</small></span></a>
+      <a href="lesson-2.html"><img src="yt_BIPW9TrinKM.jpg" alt="" loading="lazy"><span><b>2 · Rimless wheel → passive walker</b><small>Legs as virtual spokes</small></span></a>
+      <a href="lesson-3.html"><img src="yt_EqZYetiXRTU.jpg" alt="" loading="lazy"><span><b>3 · Compass gait & slope stability</b><small>Ball in a bowl, live eigenvalues</small></span></a>
+      <a href="lesson-4.html"><img src="yt_DIICyG_tfCY.jpg" alt="" loading="lazy"><span><b>4 · Biology: legs, tendons & springs</b><small>Ostrich speed in dimensionless terms</small></span></a>
+      <a href="lesson-5.html"><img src="wm-fig46-tendons.jpg" alt="" loading="lazy"><span><b>5 · The running leg as a Warmiński oscillator</b><small>Two tendons, a throttle, nested energy shells</small></span></a>
+      <a href="lesson-6.html"><img src="yt_sVBS7jcfLVs.jpg" alt="" loading="lazy"><span><b>6 · Build your ResonantRunner</b><small>Scale, print, tune, measure</small></span></a>
+    </div>
+    <p class="note">Science by Johnny Godowski - Robot Science, including “The Running Leg as Warmiński Pendulum Oscillator” and the FastRunner "action lectures" on the Xobotix channel. Media: Xobotix / Chance Robotics.</p>
+  </section>
+
+  <section>
+    <h2>What you are looking at</h2>
+    <div class="grid">
+      <div class="stat"><b>0</b><small>motors, sensors or code on the robot</small></div>
+      <div class="stat"><b>2.7 Hz</b><small>step rate of a 25 cm-leg compass-gait model on a 3° ramp</small></div>
+      <div class="stat"><b>96%</b><small>match between step time and the leg's own pendulum swing</small></div>
+      <div class="stat"><b>4.4°</b><small>steepest ramp before the gait period-doubles</small></div>
+    </div>
+    <p class="note">Numbers come from the app's compass-gait <b>teaching model</b> of a passive walker — not a full model of the printed ResonantRunner, FastRunner, or the 2021 Resonance Runner proposal. The swing leg acts like a pendulum, so the gait settles at the leg's natural frequency (time scales as √l, speed as √(g l)). That self-tuning rhythm is what we mean by auto-resonance.</p>
+  </section>
+
+  <section>
+    <h2>Spin it in 3D</h2>
+    <p class="note">The 3D and AR model is the real ResonantRunner, scaled to a 12-inch standing height (304.8 mm from the soles to the top of the hip). It is a posed CAD snapshot on a 1 m, 3° ramp.</p>
+    <model-viewer src="gnarly_walker.glb" ios-src="gnarly_walker.usdz" alt="ResonantRunner passive dynamic walker, 12 in standing height, posed on a 3° ramp" camera-controls autoplay ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="1" camera-orbit="30deg 70deg 1.8m" touch-action="pan-y"></model-viewer>
+  </section>
+
+  <section>
+    <h2>Inside the Walker Lab</h2>
+    <div class="card">
+      <ul class="clean">
+        <li>Six-stop lessons path with interactive physics and example lecture clips from the Xobotix channel (above).</li>
+        <li>Live simulation: change the ramp angle, leg length and mass ratio, then push the walker and watch it recover.</li>
+        <li>Phase portrait and Poincaré-map stability, in real time.</li>
+        <li>Graduate-level lessons: hybrid dynamics, limit cycles, resonance, auto-resonance (the Warmiński oscillator), biology, and building and testing the real ResonantRunner.</li>
+        <li>Throttle mode: drive a two-spring leg pendulum with negative damping and watch its energy shells.</li>
+      </ul>
+      <p><a class="btn alt" href="lab.html">Open the Walker Lab</a></p>
+      <p class="note" style="margin-bottom:0"><a href="lab.html#lessons" style="color:#a9c3ff">Go straight to the lessons →</a></p>
+    </div>
+  </section>
+
+  <section id="team">
+    <h2>Who is behind it</h2>
+    <div class="card">
+      <p style="margin-top:0">gnARly is built by <b>David Patchanian</b>, owner of <b>Chance Robotics</b> and <b>Mirai Productions LLC</b> (Pensacola, FL).</p>
+      <p class="note">Science by Johnny Godowski - Robot Science, including “The Running Leg as Warmiński Pendulum Oscillator” and the FastRunner "action lectures" on the Xobotix channel.</p>
+      <p class="note">Our vision: robotics for humanity's harmony with all of creation, not its destruction. Proposed companion module for EECS/ROB 464 Hands-On Robotics (University of Michigan). This is an independent educational prototype, not an official University of Michigan or BIRDS Lab course site.</p>
+      <p class="note" style="margin-bottom:0">The prototype line — Wave Walker, HexRunner, FastRunner, Elliptical Runner, the 2021 Resonance Runner proposal (Jerry Pratt, Johnny Godowski, Chris Schmidt-Wetekam), and the printable ResonantRunner — is laid out on <a href="lesson-1.html#family-tree" style="color:#a9c3ff">Lesson 1</a> and in the Lab’s <a href="lab.html#about" style="color:#a9c3ff">About</a> page. They are different machines.</p>
+    </div>
+  </section>
+
+  <footer>gnARly (UM edition) prototype v1.0.0 (Nov 29 2026) · Built by David Patchanian · Chance Robotics × Mirai Productions LLC · Science by Johnny Godowski - Robot Science · Media: Xobotix / Chance Robotics · <a href="presenter.html" style="color:#9aa9cf">Presenter card</a></footer>
+</div>
+<script>
+  // Show the Quick Look button only where AR Quick Look exists (iOS/iPadOS Safari & in-app Safari views)
+  const a = document.createElement('a');
+  const qlSupported = a.relList && a.relList.supports && a.relList.supports('ar');
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!(qlSupported || isIOS)) document.body.classList.add('not-ios');
+  // load model-viewer only when the 3D section is near, to keep first paint fast
+  const mv = document.querySelector('model-viewer');
+  const load = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'model-viewer.min.js'; document.head.appendChild(s); };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { load(); io.disconnect(); } }, { rootMargin: '400px' }); io.observe(mv); } else load();
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
