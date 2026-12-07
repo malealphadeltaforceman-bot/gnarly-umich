@@ -1,5 +1,5 @@
 # gnARly (University of Michigan edition, prototype)
-© 2026 d.plomatic robotics LLC, owned by David Patchanian (sales, ownership of the company and its assets). Scientific material and research by Johnny Godowski - Robot Science. Company site: https://malealphadeltaforceman-bot.github.io/dplomatic-site/
+© 2026 d.plomatic robotics LLC · David Patchanian, Founder. Scientific material and research by Johnny Godowski - Robot Science. Company site: https://malealphadeltaforceman-bot.github.io/dplomatic-site/
 
 This edition is a **proposed companion module** for EECS/ROB 464 Hands-On Robotics (University of Michigan). It is an independent educational prototype, not an official University of Michigan or BIRDS Lab course site.
 
