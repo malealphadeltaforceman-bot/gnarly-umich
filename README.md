@@ -1,5 +1,5 @@
 # gnARly (University of Michigan edition, prototype)
-© 2026 d.plomatic robotics LLC. Company site: https://malealphadeltaforceman-bot.github.io/dplomatic-site/
+© 2026 d.plomatic robotics LLC: Johnny Godowski (robotics & science education) and David Patchanian (marketing & media systems production). Company site: https://malealphadeltaforceman-bot.github.io/dplomatic-site/
 
 This edition is a **proposed companion module** for EECS/ROB 464 Hands-On Robotics (University of Michigan). It is an independent educational prototype, not an official University of Michigan or BIRDS Lab course site.
 
